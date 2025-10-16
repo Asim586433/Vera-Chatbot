@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vera - Workflow Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #2c3e50);
+            color: #f0f0f0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .app-container {
+            display: flex;
+            width: 100%;
+            max-width: 1400px;
+            height: 90vh;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Video Editor Section */
+        .editor-section {
+            flex: 3;
+            background: #0f172a;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #334155;
+        }
+        
+        .editor-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+        
+        .page-indicator {
+            background: #1e293b;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .form-container {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+        
+        .form-title {
+            margin-bottom: 15px;
+            color: #cbd5e1;
+            font-size: 18px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 15px;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3);
+        }
+        
+        .btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            font-size: 15px;
+        }
+        
+        .btn-primary {
+            background: #6366f1;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #4f46e5;
+        }
+        
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+        }
+        
+        .btn-secondary:hover {
+            background: #475569;
+        }
+        
+        .project-list {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 20px;
+            height: 200px;
+            overflow-y: auto;
+        }
+        
+        .project-item {
+            padding: 12px;
+            border-bottom: 1px solid #334155;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .project-item:hover {
+            background: #334155;
+        }
+        
+        .project-item:last-child {
+            border-bottom: none;
+        }
+        
+        /* Chatbot Section */
+        .chatbot-section {
+            flex: 2;
+            background: #0f172a;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #334155;
+        }
+        
+        .chat-header {
+            padding: 20px;
+            background: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .chat-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .chat-subtitle {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+        
+        .chat-messages {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            max-width: 85%;
+            padding: 14px 18px;
+            border-radius: 18px;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .bot-message {
+            background: #1e293b;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .user-message {
+            background: #6366f1;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .chat-input {
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input input {
+            flex-grow: 1;
+            padding: 14px 20px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 24px;
+            color: #e2e8f0;
+            font-size: 15px;
+        }
+        
+        .chat-input input:focus {
+            outline: none;
+            border-color: #6366f1;
+        }
+        
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #6366f1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .send-btn:hover {
+            background: #4f46e5;
+        }
+        
+        .send-btn i {
+            font-size: 20px;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+        }
+        
+        .disabled-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            border-radius: 20px;
+        }
+        
+        .disabled-message {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 80%;
+        }
+        
+        .functionality-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .function-tag {
+            background: #334155;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 1000px) {
+            .app-container {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .chatbot-section {
+                border-left: none;
+                border-top: 1px solid #334155;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Video Editor Section -->
+        <div class="editor-section">
+            <div class="editor-header">
+                <div class="editor-title">Video Creation Studio</div>
+                <div class="page-indicator">Current Page: <strong>Parameters</strong></div>
+            </div>
+            
+            <div class="form-container">
+                <div class="form-title">Project Parameters</div>
+                <div class="form-group">
+                    <label for="video-title">Video Title</label>
+                    <input type="text" id="video-title" value="Summer Adventure">
+                </div>
+                <div class="form-group">
+                    <label for="duration">Duration (seconds)</label>
+                    <input type="number" id="duration" value="120">
+                </div>
+                <div class="form-group">
+                    <label for="resolution">Resolution</label>
+                    <select id="resolution">
+                        <option>1080p</option>
+                        <option>720p</option>
+                        <option>4K</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="theme">Theme</label>
+                    <select id="theme">
+                        <option>Modern</option>
+                        <option>Minimalist</option>
+                        <option>Vintage</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="music">Background Music</label>
+                    <select id="music">
+                        <option>Upbeat</option>
+                        <option>Calm</option>
+                        <option>Dramatic</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" id="apply-btn">Apply Changes</button>
+            </div>
+            
+            <div class="project-list">
+                <div class="form-title">Recent Projects</div>
+                <div class="project-item" data-project="beach-vacation">Beach Vacation (June 12)</div>
+                <div class="project-item" data-project="mountain-hike">Mountain Hike (May 28)</div>
+                <div class="project-item" data-project="city-lights">City Lights (April 15)</div>
+                <div class="project-item" data-project="forest-trail">Forest Trail (March 3)</div>
+            </div>
+            
+            <!-- Disabled overlay for Visuals page simulation -->
+            <div class="disabled-overlay" id="disabled-overlay" style="display: none;">
+                <div class="disabled-message">
+                    <h3>Vera is not available on the Visuals page</h3>
+                    <p>Switch to the Parameters page to use the workflow assistant</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chatbot Section -->
+        <div class="chatbot-section">
+            <div class="chat-header">
+                <div class="avatar">V</div>
+                <div>
+                    <div class="chat-title">Vera - Workflow Assistant</div>
+                    <div class="chat-subtitle">Your video creation helper</div>
+                </div>
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span>Online</span>
+                </div>
+            </div>
+            
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot-message">
+                    Hello! I'm Vera, your workflow assistant. I can help with:
+                    <div class="functionality-list">
+                        <span class="function-tag">Parameter Updates</span>
+                        <span class="function-tag">App Guidance</span>
+                        <span class="function-tag">Creative Tips</span>
+                        <span class="function-tag">Project Search</span>
+                    </div>
+                    How can I assist you today?
+                </div>
+            </div>
+            
+            <div class="chat-input">
+                <input type="text" id="user-input" placeholder="Ask me about parameters, app features, or creative ideas...">
+                <div class="send-btn" id="send-btn">
+                    <i class="fas fa-paper-plane"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const applyBtn = document.getElementById('apply-btn');
+        const disabledOverlay = document.getElementById('disabled-overlay');
+        const projectItems = document.querySelectorAll('.project-item');
+        
+        // Sample project data
+        const projects = {
+            'beach-vacation': {
+                title: 'Beach Vacation',
+                parameters: {
+                    duration: '180',
+                    resolution: '1080p',
+                    theme: 'Summer',
+                    music: 'Tropical'
+                },
+                tips: 'Use warm color grading and upbeat music for beach scenes.'
+            },
+            'mountain-hike': {
+                title: 'Mountain Hike',
+                parameters: {
+                    duration: '240',
+                    resolution: '4K',
+                    theme: 'Adventure',
+                    music: 'Epic'
+                },
+                tips: 'Incorporate drone shots for panoramic mountain views.'
+            },
+            'city-lights': {
+                title: 'City Lights',
+                parameters: {
+                    duration: '90',
+                    resolution: '1080p',
+                    theme: 'Urban',
+                    music: 'Electronic'
+                },
+                tips: 'Use time-lapse for traffic light trails at night.'
+            },
+            'forest-trail': {
+                title: 'Forest Trail',
+                parameters: {
+                    duration: '150',
+                    resolution: '1080p',
+                    theme: 'Nature',
+                    music: 'Calm'
+                },
+                tips: 'Capture close-ups of textures like moss and bark.'
+            }
+        };
+        
+        // Add message to chat
+        function addMessage(text, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            messageDiv.classList.add(isUser ? 'user-message' : 'bot-message');
+            messageDiv.textContent = text;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // Update form parameters
+        function updateFormParameters(params) {
+            if (params.title) document.getElementById('video-title').value = params.title;
+            if (params.duration) document.getElementById('duration').value = params.duration;
+            if (params.resolution) document.getElementById('resolution').value = params.resolution;
+            if (params.theme) document.getElementById('theme').value = params.theme;
+            if (params.music) document.getElementById('music').value = params.music;
+        }
+        
+        // Process user input
+        function processUserInput(input) {
+            input = input.toLowerCase().trim();
+            
+            // Parameter updates
+            if (input.includes('update') || input.includes('change') || input.includes('set')) {
+                if (input.includes('title') || input.includes('name')) {
+                    const newTitle = input.split('to')[1]?.trim() || 'New Project';
+                    updateFormParameters({title: newTitle});
+                    addMessage(`I've updated the video title to "${newTitle}". Remember to click "Apply Changes" to save.`);
+                    return;
+                }
+                
+                if (input.includes('duration') || input.includes('length')) {
+                    const durationMatch = input.match(/\d+/);
+                    if (durationMatch) {
+                        const duration = durationMatch[0];
+                        updateFormParameters({duration: duration});
+                        addMessage(`Duration updated to ${duration} seconds. Click "Apply Changes" to confirm.`);
+                        return;
+                    }
+                }
+                
+                if (input.includes('resolution') || input.includes('quality')) {
+                    let resolution = '1080p';
+                    if (input.includes('4k')) resolution = '4K';
+                    else if (input.includes('720')) resolution = '720p';
+                    
+                    updateFormParameters({resolution: resolution});
+                    addMessage(`Resolution set to ${resolution}. Click "Apply Changes" to confirm.`);
+                    return;
+                }
+                
+                if (input.includes('theme') || input.includes('style')) {
+                    let theme = 'Modern';
+                    if (input.includes('minimal')) theme = 'Minimalist';
+                    else if (input.includes('vintage')) theme = 'Vintage';
+                    
+                    updateFormParameters({theme: theme});
+                    addMessage(`Theme changed to ${theme}. Click "Apply Changes" to confirm.`);
+                    return;
+                }
+                
+                if (input.includes('music') || input.includes('audio')) {
+                    let music = 'Upbeat';
+                    if (input.includes('calm')) music = 'Calm';
+                    else if (input.includes('dramatic')) music = 'Dramatic';
+                    
+                    updateFormParameters({music: music});
+                    addMessage(`Background music set to ${music}. Click "Apply Changes" to confirm.`);
+                    return;
+                }
+            }
+            
+            // App information
+            if (input.includes('how') || input.includes('guide') || input.includes('help')) {
+                if (input.includes('parameter') || input.includes('form')) {
+                    addMessage("To update parameters:\n1. Type your request in the chat\n2. I'll update the form fields\n3. Click 'Apply Changes' to save");
+                    return;
+                }
+                
+                if (input.includes('project') || input.includes('search')) {
+                    addMessage("To search past projects:\n1. Ask me about a specific project\n2. I'll show relevant examples\n3. You can apply similar settings");
+                    return;
+                }
+                
+                addMessage("I can help with:\n• Updating form parameters\n• Finding past project examples\n• Giving creative tips\n• App navigation guidance");
+                return;
+            }
+            
+            // Creative suggestions
+            if (input.includes('idea') || input.includes('tip') || input.includes('suggest') || input.includes('creative')) {
+                const tips = [
+                    "Try using dynamic transitions between scenes to maintain viewer engagement.",
+                    "Consider adding subtle background music that matches your video's mood.",
+                    "Use consistent color grading throughout your project for a professional look.",
+                    "Incorporate text overlays for key information without overwhelming the visuals."
+                ];
+                const randomTip = tips[Math.floor(Math.random() * tips.length)];
+                addMessage(randomTip);
+                return;
+            }
+            
+            // Cross-project search
+            if (input.includes('find') || input.includes('search') || input.includes('show') || input.includes('example')) {
+                for (const [key, project] of Object.entries(projects)) {
+                    if (input.includes(key.replace('-', ' ')) || 
+                        input.includes(project.title.toLowerCase())) {
+                        addMessage(`Found project: ${project.title}\n\nParameters:\n• Duration: ${project.parameters.duration}s\n• Resolution: ${project.parameters.resolution}\n• Theme: ${project.parameters.theme}\n• Music: ${project.parameters.music}\n\nTip: ${project.tips}`);
+                        return;
+                    }
+                }
+                addMessage("I couldn't find a matching project. Try asking about 'Beach Vacation', 'Mountain Hike', 'City Lights', or 'Forest Trail'.");
+                return;
+            }
+            
+            // Default response
+            addMessage("I can help with:\n• Updating parameters with natural language\n• Providing app guidance\n• Giving creative suggestions\n• Searching your past projects\n\nWhat would you like to do?");
+        }
+        
+        // Event Listeners
+        sendBtn.addEventListener('click', () => {
+            const input = userInput.value.trim();
+            if (input) {
+                addMessage(input, true);
+                userInput.value = '';
+                setTimeout(() => processUserInput(input), 600);
+            }
+        });
+        
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendBtn.click();
+            }
+        });
+        
+        applyBtn.addEventListener('click', () => {
+            addMessage("Changes applied successfully! Your project parameters have been updated.", false);
+        });
+        
+        // Simulate Visuals page restriction
+        document.querySelector('.page-indicator').addEventListener('click', () => {
+            if (disabledOverlay.style.display === 'none') {
+                disabledOverlay.style.display = 'flex';
+                document.querySelector('.page-indicator strong').textContent = 'Visuals';
+                addMessage("Vera is not available on the Visuals page. Switch to the Parameters page to use the workflow assistant.", false);
+            } else {
+                disabledOverlay.style.display = 'none';
+                document.querySelector('.page-indicator strong').textContent = 'Parameters';
+                addMessage("Back on the Parameters page. How can I assist you with your workflow?", false);
+            }
+        });
+        
+        // Project item click handling
+        projectItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const projectId = item.getAttribute('data-project');
+                const project = projects[projectId];
+                if (project) {
+                    addMessage(`You selected: ${project.title}\n\nWould you like me to:\n1. Show project details\n2. Apply similar settings\n3. Get creative tips for this project?`, false);
+                }
+            });
+        });
+        
+        // Initialize with welcome message
+        setTimeout(() => {
+            addMessage("Tip: Try saying 'Update duration to 180 seconds' or 'Show me the Beach Vacation project'", false);
+        }, 2000);
+    </script>
+</body>
+</html>
